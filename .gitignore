@@ -1,0 +1,4 @@
+.DS_Store
+# gerado por livro-de-mormon-estudio/src/build.sh, stills.sh e render.sh (o atlas.rgba tem 192 MB)
+build/
+__pycache__/

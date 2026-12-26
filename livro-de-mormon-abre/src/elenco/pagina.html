@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Desenha um personagem da série (recorte de papel, fundo transparente) ou uma cartela de legenda no estilo da série.
+     Usa o motor e as peças da própria série, só para leitura: a base aponta para a pasta do elenco. -->
+<base href="file:///Users/meu-box/Desktop/meu-bot-video-flovatar/historias/000-elenco/">
+<style>
+@font-face{font-family:Staatliches;src:url(Staatliches-Regular.ttf)}
+html,body{margin:0;background:transparent;overflow:hidden}
+svg{position:absolute;left:0;top:0;display:block}
+.letreiro{font-family:Staatliches,sans-serif;paint-order:stroke;stroke:#000;stroke-linejoin:round;stroke-linecap:round;text-anchor:middle}
+</style></head><body>
+<svg id="palco" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+import { carregar, Personagem, etiqueta, el } from './flov.js';
+const ESQ = 609;   // quanto o personagem se estende à esquerda do pé, no espaço da peça
+const q = new URLSearchParams(location.search), svg = document.getElementById('palco');
+const dados = await carregar();
+if (q.get('quem')) {
+  // recorte: o personagem com contorno branco de papel
+  const L = 820, A = 1040, s = 0.46, borda = 14;
+  svg.setAttribute('viewBox', `0 0 ${L} ${A}`); svg.setAttribute('width', L); svg.setAttribute('height', A);
+  const defs = el('defs', {}, svg);
+  defs.innerHTML = `<filter id="papel" x="-10%" y="-10%" width="120%" height="120%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="${borda}" result="gordo"/>
+    <feFlood flood-color="#fbf6e9"/><feComposite in2="gordo" operator="in" result="borda"/>
+    <feMerge><feMergeNode in="borda"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  const g = el('g', { filter: 'url(#papel)' }, svg);
+  const p = new Personagem(dados, q.get('quem'), g);
+  p.sombra.style.display = 'none';   // recorte de papel: sem a sombra de chão do motor
+  p.pose({ x: ESQ * s + 34, y: A - 34, s, dir: 1, e: q.get('e') || 'neutro', pisca: false }, 0);
+} else {
+  // cartela: etiqueta em pílula da série + linha de apoio
+  svg.setAttribute('viewBox', '0 0 1080 1920'); svg.setAttribute('width', 1080); svg.setAttribute('height', 1920);
+  const cy = +(q.get('cy') || 1390);
+  const tag = etiqueta(svg, q.get('nome') || '', { tam: 104 }); tag({ x: 540, y: cy, giro: -3 });
+  const t = el('text', { class: 'letreiro', 'font-size': 58, fill: '#fff', 'stroke-width': 13, x: 540, y: cy + 104 }, svg);
+  t.textContent = (q.get('apoio') || '').toUpperCase();
+  if (q.get('ref')) { const r = el('text', { class: 'letreiro', 'font-size': 50, fill: '#ffe14d', 'stroke-width': 12, x: 540, y: cy + 168 }, svg); r.textContent = q.get('ref').toUpperCase(); }
+}
+document.title = 'pronto';
+</script></body></html>
